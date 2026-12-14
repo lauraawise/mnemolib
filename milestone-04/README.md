@@ -8,7 +8,7 @@ cd milestone-04
 uv venv --python 3.11
 .\.venv\Scripts\Activate.ps1
 uv pip install -r requirements.txt
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 Isi `GEMINI_API_KEY` di `.env` lokal. Jangan commit. Model pada panduan: `gemini-2.5-flash`. Model aktual pengujian: `gemini-3.5-flash-lite`; substitusi harus dikonfirmasi dosen. `GEMINI_MODEL` dapat diatur di `.env`. Jangan menyatakan model lain digunakan. Untuk environment yang telah siap, lewati setup dan ingestion berikut; jalankan ingestion hanya ketika indeks belum ada atau korpus berubah.
 ```powershell
@@ -35,5 +35,13 @@ Korpus M3: 12 PDF SOP Universitas Riau, 49 chunk pada ingestion teramati; bukan 
 
 Setiap klaim final memerlukan ID bukti yang tersedia. Pemeriksaan ID tidak membuktikan entailment semantik; verifikasi manual tetap diperlukan. Trace memuat action, arguments, observation, evidence dan latensi; bukan chain-of-thought privat. `logs/` dan `.env` tidak untuk Git. Sanitasi bukti sebelum publikasi. Tidak ada fallback LLM lokal otomatis; CLI `--mcp-only` masih berguna tanpa Gemini, dengan koneksi katalog.
 
-## Evaluasi
-36/36 unit test lulus pada laptop sebelum patch final; 53/53 unit test lulus pada salinan kode final di lingkungan pengembangan (tanpa Gemini/FastMCP live). Tes baru memeriksa ekspansi konteks RAG, skema, handler MCP, timeout katalog tiruan, dan deduplikasi konservatif. Ulangi unit test dan smoke test live setelah patch final. Hasil pengujian sebelum patch final ada di `docs/grounded_generation_evaluation.md`; uji live terakhir tetap perlu dicatat. Fitur UI/streaming/memory adalah T05.
+## Evaluasi (12 Desember 2026)
+
+- Unit test final pada laptop: 53/53 lulus dalam 2,57 detik. Suite lokal mencakup tes validasi MCP yang tidak disertakan pada commit implementasi utama `cb75a58`.
+- MCP live: dua buku machine learning, penulis Aurélien Géron dan Kevin P. Murphy; duplikasi persis pada metadata Murphy tidak muncul lagi.
+- RAG keanggotaan sebelum perbaikan: 16.425,09 ms, jawaban belum menjelaskan prosedur.
+- Setelah perluasan konteks: dua jawaban prosedural dengan bukti chunk 3 dan 4, latensi 36.627,93 ms dan 28.391,65 ms.
+- Integrasi RAG dan MCP: jawaban dua buku serta prosedur peminjaman dengan bukti katalog dan SOP, 48.840,31 ms.
+- Statistik API lokal: 14 percobaan, 13 OK, 1 ERROR, 39.071 token tercatat dari 13 respons. Bukan kuota global Google.
+
+Hasil adalah observasi pengujian, bukan jaminan performa. Review validasi MCP dan evaluasi grounded generation anggota perlu diverifikasi sebelum menyatakan kontribusi telah digabungkan. Fitur UI/streaming/memory adalah T05.

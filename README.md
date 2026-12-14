@@ -10,6 +10,10 @@
 
 ---
 
+> **Grup 12 — Status: Milestone 4 (T04).** Implementasi agen berbasis terminal telah mengintegrasikan UCS, CSP, ChromaDB, Gemini, dan FastMCP. Gradio, streaming, dan session memory merupakan ruang lingkup Milestone 5.
+>
+> [Panduan Milestone 3](milestone-03/README.md) · [Panduan Milestone 4](milestone-04/README.md)
+
 # 1. Latar Belakang
 
 MnemoLib merupakan sistem katalog perpustakaan cerdas berbasis Artificial Intelligence yang membantu civitas akademika **Institut Teknologi Del (IT Del)** menemukan buku atau jurnal berdasarkan potongan ingatan.
@@ -30,9 +34,9 @@ Berbeda dengan pencarian katalog konvensional yang membutuhkan keyword lengkap, 
 
 | Nama | GitHub | Peran di Tim |
 |---|---|---|
-| Laura Sirumapea | @LauraSirumapea | **AI Architect & Model Lead** |
-| Desnita Pardosi | @DesnitaPardosi | **Data & Knowledge Engineer** |
-| Mia Sibuea | @MiaSibuea | **Integration & Interface Engineer** |
+| Laura Awise Sirumapea | [@lauraawise](https://github.com/lauraawise) | **AI Architect & Model Lead** |
+| Desnita Pardosi | [@desnitapardosi](https://github.com/desnitapardosi) | **Data & Knowledge Engineer** |
+| Mia Sibuea | [@MiaSibuea](https://github.com/MiaSibuea) | **Integration & Interface Engineer** |
 
 ---
 
@@ -48,6 +52,8 @@ Masalah utama:
 ---
 
 # 4. Spesifikasi Formal PEAS
+
+PEAS berikut adalah sasaran rancangan awal M1, bukan capaian pengujian M4. Target akurasi, waktu respons, stok dan lokasi rak kampus belum tervalidasi terhadap inventaris IT Del.
 
 | Komponen PEAS | Rincian |
 |---|---|
@@ -87,6 +93,10 @@ Masalah utama:
 
 # 5. Diagram Arsitektur Sistem
 
+### 5.1 Rancangan awal M1
+
+Diagram ini merupakan rancangan konseptual, bukan bukti akses inventaris IT Del.
+
 ```mermaid
 flowchart TD
 
@@ -116,6 +126,31 @@ subgraph ACTUATORS["3. Keluaran (Actuators)"]
     E3 --> A3
 end
 ```
+
+---
+
+### 5.2 Arsitektur terintegrasi M4
+
+```mermaid
+flowchart TD
+    U["Pengguna / CLI"] --> A["ReAct Agent"]
+    A <--> L["Gemini / Google GenAI SDK"]
+    L --> Q["Rate limiter, retry, timeout dan logging"]
+    A --> V["Validasi JSON / Pydantic"]
+    V --> P["plan_search / UCS dan CSP"]
+    V --> R["rag_search / Hybrid Retrieval"]
+    V --> M["FastMCP Client / STDIO"]
+    R <--> C[("ChromaDB / SOP M3")]
+    M <--> S["FastMCP Server"]
+    S <--> O["Open Library / SQLite resmi jika tersedia"]
+    P --> A
+    R --> A
+    M --> A
+    A --> F["Jawaban bersitasi / penolakan aman"]
+    A --> T["Trace aksi, observasi dan latensi"]
+```
+
+Agen memilih alat berdasarkan input dan observasi, dengan maksimum enam iterasi. Hasil perencanaan UCS/CSP bukan bukti katalog. Klaim faktual menggunakan bukti retrieval atau katalog.
 
 ---
 
@@ -174,7 +209,7 @@ Pencarian berhasil apabila:
 
 ## C (Step Cost)
 
-Estimasi biaya waktu proses:
+Estimasi bobot graf awal (bukan latensi API terukur):
 
 | Transisi | Cost |
 |---|---:|
@@ -220,6 +255,54 @@ src/mnemolib/search/csp/
 
 ---
 
+### 7.3 Milestone 03: Enterprise Knowledge Base dan Hybrid Retrieval
+
+- Korpus pengujian: 12 PDF SOP Universitas Riau; 49 chunk pada ingestion yang diamati.
+- Word-aware chunking: 140 kata dengan overlap 30 kata.
+- Embedding: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`.
+- ChromaDB persisten; hybrid ranking dengan bobot 0,65 semantic, 0,20 lexical dan 0,15 title.
+- Ambang relevansi OOD 0,30 merupakan baseline, bukan probabilitas.
+- Pada M4, retrieval SOP diperluas menggunakan konteks chunk dari dokumen yang sama tanpa melewati guardrail OOD.
+
+### 7.4 Milestone 04: Enterprise AI Agent (LLM + RAG + MCP)
+
+| Komponen | Implementasi |
+|---|---|
+| ReAct | Keputusan JSON, action, observation, final answer, maksimum 6 iterasi |
+| LLM | SDK resmi `google-genai`; model aktual `gemini-3.5-flash-lite` |
+| Symbolic AI | CSP memilih modul, UCS mencari jalur kompatibel |
+| RAG | ChromaDB M3, perluasan konteks SOP, evidence ID |
+| MCP | FastMCP STDIO, `search_books`, `check_availability` |
+| Guardrails | Validasi Pydantic, evidence ID, self-correction, penolakan aman |
+| API reliability | Batas lokal 12 RPM / 450 request per 24 jam, serialisasi per instance, retry, timeout dan usage logging |
+
+Panduan T04 menyebut `gemini-2.5-flash`. Model yang benar-benar digunakan dan dilaporkan API pada pengujian adalah `gemini-3.5-flash-lite`. Persetujuan substitusi model oleh dosen belum terkonfirmasi.
+
+### 7.5 Hasil pengujian T04 (12 Desember 2026)
+
+| Skenario | Hasil teramati |
+|---|---|
+| Unit test seluruh kode final lokal | 53/53 lulus dalam 2,57 detik |
+| Self-correction | Query kosong → query alternatif → hasil katalog → jawaban bersitasi |
+| UCS/CSP | Jalur konteks dan cerita kompatibel; biaya graf 130 (estimasi) |
+| FastMCP live | Dua buku machine learning dari Open Library |
+| RAG keanggotaan sebelum perbaikan | Sitasi tersedia, tetapi prosedur tidak terjawab; 16,43 detik |
+| RAG keanggotaan setelah perbaikan | Dua percobaan menjawab prosedur dengan chunk 3 dan 4; 36,63 dan 28,39 detik |
+| RAG + MCP setelah perbaikan | Dua buku dan prosedur peminjaman; 48,84 detik |
+| Usage logging lokal | 14 percobaan API: 13 OK, 1 ERROR; 39.071 token tercatat dari 13 respons |
+
+Hasil ini merupakan pengujian lokal, bukan benchmark rata-rata atau jaminan performa. Suite 53 tes mencakup file validasi MCP yang belum disertakan pada commit implementasi utama `cb75a58`; jumlah tes pada branch dapat berbeda. Review dan penggabungan kontribusi anggota perlu diverifikasi terpisah.
+
+### 7.6 Batasan sistem
+
+- Open Library merupakan katalog publik, bukan inventaris IT Del. Stok dan lokasi rak kampus tidak diketahui tanpa data resmi berizin.
+- SOP yang digunakan berasal dari Universitas Riau, bukan SOP IT Del.
+- Kecocokan isi buku dengan potongan ingatan belum tentu dapat diverifikasi dari metadata.
+- Validasi ID bukti tidak menjamin kebenaran semantik semua klaim; verifikasi tetap diperlukan.
+- UI Gradio, streaming dan session memory termasuk M5.
+
+---
+
 # 8. Struktur Repositori
 
 ```text
@@ -259,9 +342,33 @@ mnemolib/
 │               ├── mrv.py            # Heuristik MRV
 │               └── solver.py         # Solver Backtracking terintegrasi
 │
-└── tests/
-    ├── test_ucs.py                   # Unit test UCS (5 kasus uji)
-    └── test_csp.py                   # Unit test CSP & Edge cases (16 kasus uji)
+├── tests/                           # Pengujian M1–M2
+│   ├── test_ucs.py
+│   └── test_csp.py
+├── milestone-03/
+│   ├── ingest.py
+│   ├── search.py
+│   ├── benchmark.py
+│   ├── src/
+│   └── README.md
+└── milestone-04/
+    ├── main.py                      # CLI dan routing alat
+    ├── agent_core.py                # ReAct dan evidence
+    ├── llm_client.py                # Gemini
+    ├── symbolic.py                  # UCS/CSP
+    ├── rag_engine.py                # RAG M3
+    ├── mcp_server.py                # FastMCP
+    ├── mcp_handlers.py              # Validasi alat
+    ├── catalog.py                   # API publik / SQLite
+    ├── import_catalog.py
+    ├── schemas.py                   # Pydantic
+    ├── api_usage.py                 # Kuota dan logging
+    ├── api_reliability.py           # Retry dan timeout
+    ├── data/catalog_template.csv
+    ├── tests/
+    ├── requirements.txt
+    ├── .env.example
+    └── README.md
 ```
 
 ---
@@ -271,7 +378,7 @@ mnemolib/
 ## Clone Repository
 
 ```bash
-git clone https://github.com/LauraSirumapea/mnemolib.git
+git clone --branch milestone-04 https://github.com/lauraawise/mnemolib.git
 cd mnemolib
 ```
 
@@ -287,7 +394,7 @@ uv sync
 
 ```bash
 pytest -v
-# Menjalankan seluruh 21 unit test (UCS + CSP Edge Cases)
+# Pengujian UCS dan CSP dari root repository
 ```
 
 ## Menjalankan Analisis Sensitivitas & Benchmark
@@ -303,6 +410,36 @@ python -m mnemolib
 # atau
 mnemolib
 ```
+
+---
+
+## Menjalankan M4 (Windows PowerShell)
+
+Untuk instalasi baru, jalankan dari root repository:
+
+```powershell
+cd milestone-04
+uv venv --python 3.11
+.\.venv\Scripts\Activate.ps1
+uv pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Isi `GEMINI_API_KEY` di `.env` lokal. Jika indeks belum tersedia, siapkan korpus sesuai [panduan M3](milestone-03/README.md), lalu jalankan `python ../milestone-03/ingest.py` dari folder M4. Lewati instalasi dan ingestion apabila sudah tersedia.
+
+```powershell
+python -m pytest tests -q
+python main.py --mcp-only "machine learning"
+python main.py "Bagaimana prosedur menjadi anggota perpustakaan berdasarkan SOP yang tersedia?"
+python main.py "Carikan dua buku tentang machine learning dan jelaskan prosedur peminjaman buku berdasarkan SOP yang tersedia."
+python api_usage.py
+```
+
+Jika embedding sudah di-cache, gunakan `$env:HF_HUB_OFFLINE="1"` bila diperlukan. Gemini dan Open Library tetap membutuhkan internet.
+
+Trace lokal: `milestone-04/logs/agent_trace.jsonl`. Statistik API: `milestone-04/logs/api_usage.sqlite3`. Trace memuat tindakan, observasi, bukti dan latensi, bukan chain-of-thought privat. Jangan commit API key, data privat, virtual environment atau log mentah.
+
+Dokumentasi teknis: [Milestone 4](milestone-04/README.md).
 
 ---
 
