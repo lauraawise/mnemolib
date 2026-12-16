@@ -52,3 +52,36 @@ def test_strict_schema():
         SearchArgs.model_validate({"query":"AI","limit":0})
     with pytest.raises(ValidationError):
         SearchArgs.model_validate({"query":"AI","extra":True})
+
+def test_model_failure_has_safe_diagnostics():
+    class LLM:
+        async def decide(self,*args):
+            exc = RuntimeError("private diagnostic detail")
+            exc.code = 503
+            raise exc
+    async def unused_tools(*args):
+        raise AssertionError("tools must not be called")
+    result = asyncio.run(Agent(LLM(),unused_tools).run("uji"))
+    failure = result["trace"][0]
+    assert failure["error_type"] == "RuntimeError"
+    assert failure["http_code"] == 503
+    assert "private diagnostic detail" not in json.dumps(result)
+
+def test_tool_failure_has_safe_diagnostics():
+    class LLM:
+        def __init__(self):
+            self.decisions = iter([
+                json.dumps(act("rag_search",{"query":"SOP"})),
+                json.dumps(act("refuse")),
+            ])
+        async def decide(self,*args):
+            return next(self.decisions)
+    async def failing_tools(*args):
+        exc = RuntimeError("private diagnostic detail")
+        exc.code = 503
+        raise exc
+    result = asyncio.run(Agent(LLM(),failing_tools).run("uji"))
+    observation = result["trace"][0]["observation"]
+    assert observation["error_type"] == "RuntimeError"
+    assert observation["http_code"] == 503
+    assert "private diagnostic detail" not in json.dumps(result)

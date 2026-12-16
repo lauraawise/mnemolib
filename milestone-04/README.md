@@ -10,7 +10,7 @@ uv venv --python 3.11
 uv pip install -r requirements.txt
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
-Isi `GEMINI_API_KEY` di `.env` lokal. Jangan commit. Model pada panduan: `gemini-2.5-flash`. Model aktual pengujian: `gemini-3.5-flash-lite`; substitusi harus dikonfirmasi dosen. `GEMINI_MODEL` dapat diatur di `.env`. Jangan menyatakan model lain digunakan. Untuk environment yang telah siap, lewati setup dan ingestion berikut; jalankan ingestion hanya ketika indeks belum ada atau korpus berubah.
+Isi `GEMINI_API_KEY` di `.env` lokal. Jangan commit. Model default dan model yang digunakan dalam pengujian: `gemini-3.5-flash-lite`; `GEMINI_MODEL` dapat diatur di `.env` untuk menggantinya. CLI menampilkan model konfigurasi dan versi yang dilaporkan API jika tersedia; verifikasi output tersebut sebelum mengklaim model yang benar-benar melayani request. Untuk environment yang telah siap, lewati setup dan ingestion berikut; jalankan ingestion hanya ketika indeks belum ada atau korpus berubah.
 ```powershell
 python ../milestone-03/ingest.py
 python -m pytest tests -q
@@ -19,6 +19,7 @@ python main.py "Bagaimana prosedur menjadi anggota perpustakaan berdasarkan SOP 
 python main.py "Carikan dua buku machine learning dan jelaskan prosedur peminjaman buku berdasarkan SOP yang tersedia."
 python api_usage.py
 ```
+`tests/test_main_integration.py` menguji alur gabungan planner, pencarian buku, RAG, ketersediaan, sitasi, dan trace dengan Gemini/MCP/RAG dimock; tes ini tidak mengirim request ke layanan eksternal.
 Bila embedding sudah ada di cache, `$env:HF_HUB_OFFLINE="1"` dapat dipakai. Gemini dan Open Library tetap memerlukan internet.
 
 ## Alur dan implementasi
@@ -33,7 +34,7 @@ Bila embedding sudah ada di cache, `$env:HF_HUB_OFFLINE="1"` dapat dipakai. Gemi
 ## Data dan keterbatasan
 Korpus M3: 12 PDF SOP Universitas Riau, 49 chunk pada ingestion teramati; bukan SOP IT Del. Katalog publik Open Library (`https://openlibrary.org/dev/docs/api/search`) bukan inventaris IT Del; detail isi buku tidak pasti. `check_availability` mengembalikan UNAVAILABLE bila tidak ada data kampus. Jika memiliki CSV resmi berizin, gunakan `data/catalog_template.csv` dan `python import_catalog.py data/katalog_resmi.csv`; stok adalah snapshot impor, bukan live. Jangan commit data privat.
 
-Setiap klaim final memerlukan ID bukti yang tersedia. Pemeriksaan ID tidak membuktikan entailment semantik; verifikasi manual tetap diperlukan. Trace memuat action, arguments, observation, evidence dan latensi; bukan chain-of-thought privat. `logs/` dan `.env` tidak untuk Git. Sanitasi bukti sebelum publikasi. Tidak ada fallback LLM lokal otomatis; CLI `--mcp-only` masih berguna tanpa Gemini, dengan koneksi katalog.
+Setiap klaim final memerlukan ID bukti yang tersedia. Pemeriksaan ID tidak membuktikan entailment semantik; verifikasi manual tetap diperlukan. Trace memuat action, arguments, observation, evidence, latensi, serta jenis exception/status HTTP untuk kegagalan (tanpa pesan exception mentah); bukan chain-of-thought privat. `logs/` dan `.env` tidak untuk Git. Sanitasi bukti sebelum publikasi. Tidak ada fallback LLM lokal otomatis; CLI `--mcp-only` masih berguna tanpa Gemini, dengan koneksi katalog.
 
 ## Evaluasi (12 Desember 2026)
 

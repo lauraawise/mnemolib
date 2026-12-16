@@ -3,7 +3,7 @@ import asyncio
 import json
 import time
 from api_usage import LocalRateLimit
-from api_reliability import ProviderRateLimit, RequestQueueBusy
+from api_reliability import ProviderRateLimit, RequestQueueBusy, error_code
 from schemas import Decision, RagArgs, SearchArgs, AvailabilityArgs, PlanArgs
 
 ARGUMENTS = {"rag_search":RagArgs,"search_books":SearchArgs,
@@ -44,8 +44,12 @@ class Agent:
             except RequestQueueBusy:
                 trace.append({"step":step,"action":"model","status":"BUSY"})
                 return done("Antrean request Gemini sedang sibuk. Coba kembali nanti.","BUSY")
-            except Exception:
-                trace.append({"step":step,"action":"model","status":"ERROR"})
+            except Exception as exc:
+                diagnostic = {"error_type":type(exc).__name__}
+                code = error_code(exc)
+                if code is not None:
+                    diagnostic["http_code"] = code
+                trace.append({"step":step,"action":"model","status":"ERROR",**diagnostic})
                 return done("Model tidak dapat diakses. Periksa konfigurasi model/API dan koneksi.","ERROR")
             try:
                 d = Decision.model_validate_json(raw)
@@ -101,8 +105,12 @@ class Agent:
                 result = await asyncio.wait_for(self.tools(d.action,args),timeout=30)
                 if not isinstance(result,dict):
                     raise ValueError("Hasil tool tidak valid.")
-            except Exception:
-                result = {"status":"ERROR","message":"Tool gagal atau timeout. Pilih tindakan lain atau akhiri."}
+            except Exception as exc:
+                result = {"status":"ERROR","message":"Tool gagal atau timeout. Pilih tindakan lain atau akhiri.",
+                          "error_type":type(exc).__name__}
+                code = error_code(exc)
+                if code is not None:
+                    result["http_code"] = code
             ids = []
             def add(label, data):
                 i = f"E{len(evidence)+1}"

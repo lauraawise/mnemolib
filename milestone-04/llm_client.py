@@ -49,6 +49,10 @@ Jangan melakukan pencarian tambahan yang tidak diperlukan setelah informasi cuku
 Untuk pertanyaan prosedur/cara/tahapan, prioritaskan chunk yang memuat kegiatan atau langkah
 operasional dari SOP yang tepat, termasuk same_document_context. Gabungkan langkah berurutan
 lintas chunk bila perlu; jangan mengganti prosedur dengan daftar dasar hukum/peralatan.
+Untuk rag_search, gunakan query ringkas berisi nama layanan dan tindakan, misalnya
+"prosedur peminjaman buku"; jangan menambahkan nama institusi/lokasi atau istilah umum seperti
+"perpustakaan" kecuali diperlukan. Jika hasil hanya memuat metadata, dasar hukum, atau peralatan
+tanpa kegiatan operasional, coba query "langkah operasional peminjaman manual buku" bila masih ada langkah.
 Jangan mencampur SOP dari layanan lain. Bila tahapan tidak ada dalam bukti, nyatakan bahwa
 prosedur belum ditemukan atau coba rag_search dengan kata kunci lebih tepat (jika langkah tersedia).
 Metadata katalog dapat memuat variasi nama penulis; hindari mengulang ejaan yang hanya berbeda
