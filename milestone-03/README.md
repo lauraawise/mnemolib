@@ -44,4 +44,4 @@ Hasil tersimpan di `reports/evaluation_results.csv`. Precision@1, Precision@5, R
 - `reports/`: hasil evaluasi.
 
 ## Catatan metodologis
-Hybrid score merupakan skor pemeringkatan (bukan probabilitas). Bobot awal 0.65 semantic, 0.20 lexical, 0.15 title harus dievaluasi, bukan dianggap optimal. Ambang OOD 0.30 adalah baseline dan harus dikalibrasi dengan data kueri berlabel. Metrik retrieval tidak valid tanpa ground truth yang telah diperiksa.
+Hybrid score merupakan skor pemeringkatan (bukan probabilitas). Bobot saat ini 0.55 semantic, 0.35 lexical, 0.10 title dipilih setelah evaluasi ulang kueri in-domain; bobot ini masih provisional, bukan optimal. Ambang OOD 0.30 adalah baseline dan harus dikalibrasi dengan data kueri berlabel. Metrik retrieval tidak valid tanpa ground truth yang telah diperiksa.

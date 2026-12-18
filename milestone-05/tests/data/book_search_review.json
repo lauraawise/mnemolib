@@ -1,0 +1,52 @@
+[
+  {
+    "query": "machine learning",
+    "relevance": {
+      "OL20709638W": 2,
+      "OL16571885W": 2,
+      "OL19723604W": 2,
+      "OL37831042W": 2,
+      "OL5743132W": 2
+    }
+  },
+  {
+    "query": "artificial intelligence",
+    "relevance": {
+      "OL2896994W": 2,
+      "OL2024373W": 2,
+      "OL4453349W": 2,
+      "OL19717530W": 1,
+      "OL5878924W": 2
+    }
+  },
+  {
+    "query": "database systems",
+    "relevance": {
+      "OL1854539W": 2,
+      "OL3947220W": 2,
+      "OL2640322W": 2,
+      "OL17310241W": 2,
+      "OL17707115W": 2
+    }
+  },
+  {
+    "query": "python programming",
+    "relevance": {
+      "OL30906747W": 2,
+      "OL19547345W": 1,
+      "OL12409294W": 2,
+      "OL26755050W": 2,
+      "OL6037340W": 2
+    }
+  },
+  {
+    "query": "information retrieval",
+    "relevance": {
+      "OL13650817W": 2,
+      "OL14866497W": 2,
+      "OL1927691W": 2,
+      "OL5090840W": 2,
+      "OL18599397W": 2
+    }
+  }
+]
