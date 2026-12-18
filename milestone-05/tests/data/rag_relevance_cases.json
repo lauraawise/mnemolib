@@ -1,0 +1,100 @@
+[
+  {
+    "query_id": "Q01",
+    "category": "in_domain",
+    "query": "Bagaimana prosedur mencari dan mengakses jurnal ilmiah?",
+    "relevant_sources": ["LAYANAN-JURNAL-DAN-MAJALAH-CETAK.pdf"]
+  },
+  {
+    "query_id": "Q02",
+    "category": "in_domain",
+    "query": "Apa persyaratan untuk menjadi anggota perpustakaan?",
+    "relevant_sources": ["LAYANAN-KEANGGOTAAN.pdf"]
+  },
+  {
+    "query_id": "Q03",
+    "category": "in_domain",
+    "query": "Saya ingat dokumen tentang penerimaan karya ilmiah mahasiswa.",
+    "relevant_sources": [
+      "PELAYANAN-PENERIMAAN-TUGAS-AKHIR.pdf",
+      "LAYANAN-PENERIMAAN-UNGGAH-KARYA.pdf"
+    ],
+    "review_note": "Pertanyaan ambigu; kedua SOP membahas penerimaan atau unggah karya ilmiah."
+  },
+  {
+    "query_id": "Q04",
+    "category": "in_domain",
+    "query": "Bagaimana cara mencari koleksi referensi?",
+    "relevant_sources": ["LAYANAN-REFERENSI-DAN-BI-CORNER.pdf"]
+  },
+  {
+    "query_id": "Q05",
+    "category": "in_domain",
+    "query": "Bagaimana prosedur peminjaman buku?",
+    "relevant_sources": ["PELAYANAN-PEMINJAMAN-MANUAL.pdf"]
+  },
+  {
+    "query_id": "Q06",
+    "category": "in_domain",
+    "query": "Bagaimana proses pengembalian buku?",
+    "relevant_sources": ["LAYANAN-PENGEMBALIAN-MANDIRI.pdf"]
+  },
+  {
+    "query_id": "Q07",
+    "category": "in_domain",
+    "query": "Bagaimana mencari informasi tentang koleksi lokal atau tugas akhir?",
+    "relevant_sources": [
+      "LAYANAN-LOKAL-KONTEN.pdf",
+      "PELAYANAN-PENERIMAAN-TUGAS-AKHIR.pdf"
+    ],
+    "review_note": "Pertanyaan eksplisit menyebut dua kemungkinan topik; keduanya diterima."
+  },
+  {
+    "query_id": "Q08",
+    "category": "in_domain",
+    "query": "Saya ingin mengetahui layanan keterlambatan buku.",
+    "relevant_sources": ["LAYANAN-KETERLAMBATAN-BUKU.pdf"]
+  },
+  {
+    "query_id": "Q09",
+    "category": "in_domain",
+    "query": "Di mana saya bisa mendapatkan bantuan penelusuran informasi?",
+    "relevant_sources": ["SOP-PELAYANAN-INFORMASI-PEMUSTAKA.pdf"]
+  },
+  {
+    "query_id": "Q10",
+    "category": "in_domain",
+    "query": "Bagaimana prosedur layanan informasi pemustaka?",
+    "relevant_sources": ["SOP-PELAYANAN-INFORMASI-PEMUSTAKA.pdf"]
+  },
+  {
+    "query_id": "Q11",
+    "category": "ood",
+    "query": "Bagaimana cara memperbaiki mesin kendaraan?",
+    "relevant_sources": []
+  },
+  {
+    "query_id": "Q12",
+    "category": "ood",
+    "query": "Berapa harga tiket pesawat ke Jepang?",
+    "relevant_sources": []
+  },
+  {
+    "query_id": "Q13",
+    "category": "ood",
+    "query": "Bagaimana resep membuat rendang?",
+    "relevant_sources": []
+  },
+  {
+    "query_id": "Q14",
+    "category": "ood",
+    "query": "Siapa pemenang pertandingan sepak bola tadi malam?",
+    "relevant_sources": []
+  },
+  {
+    "query_id": "Q15",
+    "category": "ood",
+    "query": "Bagaimana cara menghitung pajak kendaraan bermotor?",
+    "relevant_sources": []
+  }
+]

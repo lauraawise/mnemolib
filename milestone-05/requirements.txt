@@ -1,0 +1,2 @@
+-r ../milestone-04/requirements.txt
+gradio>=6.0,<7

@@ -27,7 +27,7 @@ Bila embedding sudah ada di cache, `$env:HF_HUB_OFFLINE="1"` dapat dipakai. Gemi
 - `agent_core.py`: keputusan JSON, validasi Pydantic, action/observation, evidence ID, self-correction, batas 6 iterasi, timeout tool 30 s/keputusan 45 s.
 - `llm_client.py`: Google GenAI, system prompt dan decoding (temperature 0.1, top_p 0.8).
 - `symbolic.py`: CSP mengaktifkan modul; UCS memilih jalur kompatibel pada graf M1. Bobot graf adalah estimasi, bukan latensi API. Rencana bukan bukti katalog.
-- `rag_engine.py`: M3 hybrid 0.65 semantic + 0.20 lexical + 0.15 title; ambang OOD 0.30. Untuk prosedur dengan satu judul SOP paling cocok, ambil konteks chunk tambahan dari dokumen yang sama (maks. 10 sumber total); sumber tambahan dilabeli `same_document_context`, similarity null karena bukan hit independen. Tidak menembus guardrail OOD.
+- `rag_engine.py`: M3 hybrid 0.55 semantic + 0.35 lexical + 0.10 title; ambang OOD 0.30. Untuk prosedur dengan satu judul SOP paling cocok, ambil konteks chunk tambahan dari dokumen yang sama (maks. 10 sumber total); sumber tambahan dilabeli `same_document_context`, similarity null karena bukan hit independen. Tidak menembus guardrail OOD.
 - `mcp_server.py` / `mcp_handlers.py`: registrasi FastMCP dan validasi fungsi `search_books` serta `check_availability`; query tidak boleh kosong; limit 1–10; ID tidak kosong. `catalog.py` menangani API publik atau SQLite read-only, SQL berparameter, penghapusan duplikasi nama yang hanya berbeda titik/kapitalisasi.
 - `api_usage.py`: SQLite lokal, 12 RPM dan 450 per 24 jam, metadata token/outcome; bukan kuota global proyek. `api_reliability.py`: serialisasi per instance, timeout dan retry sementara terbatas, setiap percobaan dihitung.
 

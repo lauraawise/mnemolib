@@ -1,0 +1,34 @@
+{
+  "review_type": "manual_fixture_not_live_agent_output",
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "PELAYANAN-PEMINJAMAN-MANUAL.pdf",
+      "chunk": 3,
+      "quote": "1 Mencari dan mengambil buku di rak - Buku 10 Menit; 2 Menerima buku dari pemustaka - Buku - KTM - Formulir peminjaman manual 3 Menit; 3 Mencatat identitas buku, pemustaka, tanggal pinjam dan tanggal kembali."
+    }
+  ],
+  "claims": [
+    {
+      "text": "Pemustaka mencari dan mengambil buku di rak.",
+      "evidence_ids": ["E1"],
+      "expected_source": "PELAYANAN-PEMINJAMAN-MANUAL.pdf",
+      "expected_chunk": 3,
+      "label": "supported"
+    },
+    {
+      "text": "Petugas menerima buku dan KTM dari pemustaka.",
+      "evidence_ids": ["E1"],
+      "expected_source": "PELAYANAN-PEMINJAMAN-MANUAL.pdf",
+      "expected_chunk": 3,
+      "label": "supported"
+    },
+    {
+      "text": "Masa peminjaman buku adalah 14 hari.",
+      "evidence_ids": [],
+      "expected_source": "PELAYANAN-PEMINJAMAN-MANUAL.pdf",
+      "expected_chunk": 3,
+      "label": "unsupported"
+    }
+  ]
+}

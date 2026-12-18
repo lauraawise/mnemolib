@@ -114,9 +114,9 @@ def semantic_search(
         )
 
         hybrid = (
-            0.65 * semantic
-            + 0.20 * lexical
-            + 0.15 * title
+            0.55 * semantic
+            + 0.35 * lexical
+            + 0.10 * title
         )
 
         results.append({
