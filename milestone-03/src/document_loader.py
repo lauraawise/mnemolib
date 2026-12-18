@@ -12,7 +12,8 @@ def load_documents(directory: Path = DATA_RAW) -> List[Dict]:
         raise FileNotFoundError(f"Folder korpus tidak ditemukan: {directory}")
     documents = []
     for path in sorted(directory.iterdir()):
-        if not path.is_file() or path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+        if (not path.is_file() or path.suffix.lower() not in SUPPORTED_EXTENSIONS
+                or path.name.casefold() == "letakkan_dokumen_asli_di_sini.txt"):
             continue
         try:
             if path.suffix.lower() == ".pdf":

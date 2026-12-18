@@ -16,7 +16,6 @@ STOPWORDS = {
 # Normalisasi variasi istilah perpustakaan.
 TERM_ALIASES = {
     "keanggotaan": "anggota",
-    "keanggotaan": "anggota",
     "pendaftaran": "daftar",
     "mendaftar": "daftar",
     "terdaftar": "daftar",
@@ -26,8 +25,6 @@ TERM_ALIASES = {
     "pengembalian": "kembali",
     "mengembalikan": "kembali",
     "dikembalikan": "kembali",
-    "persyaratan": "syarat",
-    "persyaratannya": "syarat",
     "persyaratan": "syarat",
     "persyaratannya": "syarat",
 }
