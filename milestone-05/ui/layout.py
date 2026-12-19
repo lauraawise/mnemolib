@@ -9,11 +9,7 @@ from config import APP_SUBTITLE, APP_TITLE, EXAMPLES, MAX_INPUT_CHARS
 from ui.components import render_lamps, render_sources, render_trace
 
 CSS_PATH = Path(__file__).with_name("styles.css")
-THEME = gr.themes.Default(
-    primary_hue="slate", neutral_hue="slate", radius_size="md", spacing_size="md",
-    font=[gr.themes.GoogleFont("Inter"), "Segoe UI", "system-ui", "sans-serif"],
-    font_mono=["ui-monospace", "Consolas", "monospace"],
-)
+THEME = gr.themes.Soft(primary_hue="teal", neutral_hue="slate")
 
 
 def build_demo(h) -> gr.Blocks:
@@ -34,7 +30,7 @@ def build_demo(h) -> gr.Blocks:
         with gr.Row(equal_height=False):
             with gr.Column(scale=6, min_width=340):
                 chatbot = gr.Chatbot(
-                    height="58vh", show_label=False, autoscroll=True, buttons=["copy"],
+                    height=500, label="Percakapan", autoscroll=True, buttons=["copy"],
                     placeholder="Tanyakan buku atau prosedur layanan perpustakaan. "
                                 "Jawaban selalu disertai sumbernya.",
                 )
