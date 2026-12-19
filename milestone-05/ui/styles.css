@@ -1,7 +1,7 @@
 /* MnemoLib M5 - tema katalog perpustakaan: tinta biru, aksen teal, penanda kutipan amber */
 :root {
-  --mn-ink: #12324a;
-  --mn-teal: #0f766e;
+  --mn-ink: #0f172a;
+  --mn-teal: #475569;
   --mn-amber: #b45309;
   --mn-ok: #15803d;
   --mn-err: #b91c1c;
@@ -10,11 +10,11 @@
   --mn-line: var(--border-color-primary, #d7dde4);
   --mn-soft: var(--background-fill-secondary, #f3f5f7);
 }
-.dark { --mn-ink: #cfe3f3; --mn-teal: #2dd4bf; --mn-amber: #fbbf24; }
+.dark { --mn-ink: #e2e8f0; --mn-teal: #94a3b8; --mn-amber: #fbbf24; }
 
 .gradio-container { max-width: 1480px !important; }
-#mn-title h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.01em; color: var(--mn-ink); }
-#mn-title p  { margin: 2px 0 0 0; opacity: .75; }
+#mn-title h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.02em; color: var(--mn-ink); }
+#mn-title p  { margin: 4px 0 0 0; opacity: .65; font-size: .95rem; }
 #mn-meta { font-size: .85rem; opacity: .8; min-height: 1.4em; }
 
 /* sidebar riwayat */
@@ -55,3 +55,11 @@
   #mn-title h1 { font-size: 1.35rem; }
   .mn-field span { min-width: 70px; }
 }
+
+/* tampilan bersih: tanpa bayangan, garis tipis, ruang lega */
+.gradio-container { font-size: 15px; line-height: 1.55; }
+.gradio-container * { box-shadow: none !important; }
+.mn-card { background: transparent; }
+.mn-card > summary { font-weight: 550; }
+.mn-lamp { border-bottom-color: transparent; }
+#mn-history label { border: 1px solid transparent; }
