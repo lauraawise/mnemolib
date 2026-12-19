@@ -1,0 +1,65 @@
+/* MnemoLib M5 - tema katalog perpustakaan: tinta biru, aksen teal, penanda kutipan amber */
+:root {
+  --mn-ink: #0f172a;
+  --mn-teal: #475569;
+  --mn-amber: #b45309;
+  --mn-ok: #15803d;
+  --mn-err: #b91c1c;
+  --mn-run: #ca8a04;
+  --mn-idle: #94a3b8;
+  --mn-line: var(--border-color-primary, #d7dde4);
+  --mn-soft: var(--background-fill-secondary, #f3f5f7);
+}
+.dark { --mn-ink: #e2e8f0; --mn-teal: #94a3b8; --mn-amber: #fbbf24; }
+
+.gradio-container { max-width: 1480px !important; }
+#mn-title h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.02em; color: var(--mn-ink); }
+#mn-title p  { margin: 4px 0 0 0; opacity: .65; font-size: .95rem; }
+#mn-meta { font-size: .85rem; opacity: .8; min-height: 1.4em; }
+
+/* sidebar riwayat */
+#mn-history label { border-radius: 8px; padding: 8px 10px; }
+#mn-history .wrap { gap: 4px; }
+
+/* panel kanan */
+.mn-empty { padding: 14px 4px; opacity: .65; font-size: .92rem; }
+.mn-count { font-size: .82rem; opacity: .75; margin: 2px 0 8px; }
+.mn-card { border: 1px solid var(--mn-line); border-radius: 8px; margin: 6px 0; padding: 6px 10px; background: var(--background-fill-primary); }
+.mn-card.used { border-left: 4px solid var(--mn-amber); }
+.mn-card > summary { cursor: pointer; font-weight: 600; font-size: .92rem; line-height: 1.45; }
+.mn-card pre { white-space: pre-wrap; word-break: break-word; font-size: .78rem; margin: 4px 0 8px; max-height: 220px; overflow: auto; padding: 8px; border-radius: 6px; background: var(--mn-soft); }
+.mn-card blockquote { margin: 8px 0 4px; padding: 6px 10px; border-left: 3px solid var(--mn-teal); font-size: .85rem; opacity: .9; white-space: pre-wrap; }
+.mn-k { font-size: .78rem; font-weight: 600; margin-top: 8px; opacity: .8; }
+.mn-ids, .mn-kind { font-size: .8rem; opacity: .75; }
+.mn-field { font-size: .85rem; margin-top: 3px; }
+.mn-field span { display: inline-block; min-width: 92px; opacity: .65; }
+.mn-badge { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--mn-line); opacity: .8; white-space: nowrap; }
+.mn-badge.used { color: var(--mn-amber); border-color: var(--mn-amber); opacity: 1; }
+
+/* lampu status alat */
+.mn-lamps { display: grid; gap: 2px; }
+.mn-lamp { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--mn-line); font-size: .92rem; }
+.mn-lamp-name { flex: 1; }
+.mn-lamp-name em { font-style: normal; font-size: .72rem; opacity: .6; margin-left: 4px; }
+.mn-lamp-state { font-size: .8rem; opacity: .75; }
+.mn-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; flex: none; vertical-align: middle; }
+.mn-lamp .mn-dot { margin-right: 0; }
+.s-idle { background: var(--mn-idle); } .s-off { background: transparent; border: 2px solid var(--mn-idle); }
+.s-ok { background: var(--mn-ok); } .s-error { background: var(--mn-err); }
+.s-running { background: var(--mn-run); animation: mn-pulse 1s ease-in-out infinite; }
+@keyframes mn-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .s-running { animation: none; } }
+
+/* layar sempit */
+@media (max-width: 820px) {
+  #mn-title h1 { font-size: 1.35rem; }
+  .mn-field span { min-width: 70px; }
+}
+
+/* tampilan bersih: tanpa bayangan, garis tipis, ruang lega */
+.gradio-container { font-size: 15px; line-height: 1.55; }
+.gradio-container * { box-shadow: none !important; }
+.mn-card { background: transparent; }
+.mn-card > summary { font-weight: 550; }
+.mn-lamp { border-bottom-color: transparent; }
+#mn-history label { border: 1px solid transparent; }
