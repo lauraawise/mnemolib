@@ -1,0 +1,7 @@
+{
+    "python.analysis.extraPaths": [
+        "./milestone-03",
+        "./milestone-04",
+        "./milestone-05"
+    ]
+}
