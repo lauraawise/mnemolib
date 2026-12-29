@@ -33,22 +33,22 @@ def run_benchmark(query_file=None, output_file=None, top_k=5):
         latency = (time.perf_counter() - started) * 1000
         hits = result["results"]
 
-        expected = str(row["expected_doc"]).strip().lower()
+        expected = str(row["expected_doc"]).strip().casefold()
         rank = 0
 
         if expected:
             for position, hit in enumerate(hits, start=1):
-                source = hit["metadata"]["source"].strip().lower()
+                source = (
+                    hit["metadata"]["source"].strip().casefold()
+                )
 
                 if expected == source:
                     rank = position
                     break
 
-        is_ood = (
-            str(row["category"]).strip().lower()
-            in {"ood", "out_of_domain"}
-        )
+        category = str(row["category"]).strip().casefold()
 
+        is_ood = category in {"ood", "out_of_domain"}
         rejected = result["status"] == "OUT-OF-DOMAIN"
 
         rows.append({
@@ -66,7 +66,9 @@ def run_benchmark(query_file=None, output_file=None, top_k=5):
             ),
             "expected_doc": row["expected_doc"],
             "expected_rank": rank,
-            "hit_at_5": int(1 <= rank <= 5),
+            "hit_at_1": int(rank == 1),
+            "hit_at_5": int(1 <= rank <= top_k),
+            "is_ood": int(is_ood),
             "rejected": int(rejected),
             "decision_correct": int(rejected == is_ood),
             "latency_ms": round(latency, 2),
@@ -86,36 +88,83 @@ def run_benchmark(query_file=None, output_file=None, top_k=5):
 
 
 def summarize_results(results):
+    if results.empty:
+        return {
+            "total_queries": 0,
+            "message": "Tidak ada data evaluasi."
+        }
+
     summary = {
         "total_queries": int(len(results)),
-        "mean_latency_ms": (
-            round(float(results["latency_ms"].mean()), 2)
-            if len(results) else 0.0
+        "mean_latency_ms": round(
+            float(results["latency_ms"].mean()), 2
         ),
-        "ood_decision_accuracy": (
-            round(float(results["decision_correct"].mean()), 4)
-            if len(results) else 0.0
+        "overall_decision_accuracy": round(
+            float(results["decision_correct"].mean()), 4
         ),
     }
 
-    judged = results[
-        results["expected_doc"].astype(str).str.strip() != ""
+    # Hanya query dengan dokumen target yang valid
+    # yang dihitung sebagai retrieval queries.
+    expected = (
+        results["expected_doc"]
+        .fillna("")
+        .astype(str)
+        .str.strip()
+    )
+
+    judged = results[expected.ne("")].copy()
+
+    # Pisahkan kategori berdasarkan domain.
+    categories = (
+        results["category"]
+        .fillna("")
+        .astype(str)
+        .str.strip()
+        .str.casefold()
+    )
+
+    ood = results[
+        categories.isin({"ood", "out_of_domain"})
     ]
 
+    in_domain = results[
+        categories.isin({"in_domain", "in-domain"})
+    ]
+
+    # OOD detection: proporsi pertanyaan OOD yang ditolak.
+    summary["ood_rejection_rate"] = (
+        round(float(ood["rejected"].mean()), 4)
+        if len(ood) else None
+    )
+
+    # In-domain acceptance: proporsi query relevan
+    # yang tidak salah ditolak.
+    summary["in_domain_acceptance_rate"] = (
+        round(float((1 - in_domain["rejected"]).mean()), 4)
+        if len(in_domain) else None
+    )
+
+    # Retrieval evaluation.
     if len(judged):
-        ranks = judged["expected_rank"].astype(int)
+        ranks = pd.to_numeric(
+            judged["expected_rank"],
+            errors="coerce"
+        ).fillna(0).astype(int)
 
         summary.update({
             "judged_queries": int(len(judged)),
-            "precision_at_1": round(
+
+            "hit_rate_at_1": round(
                 float((ranks == 1).mean()), 4
             ),
-            "precision_at_5": round(
-                float(((ranks >= 1) & (ranks <= 5)).mean()), 4
+
+            "hit_rate_at_5": round(
+                float(
+                    ((ranks >= 1) & (ranks <= 5)).mean()
+                ), 4
             ),
-            "recall_at_5": round(
-                float(((ranks >= 1) & (ranks <= 5)).mean()), 4
-            ),
+
             "mrr_at_5": round(
                 float(
                     ranks.apply(
@@ -124,10 +173,11 @@ def summarize_results(results):
                 ), 4
             ),
         })
+
     else:
         summary["retrieval_metrics"] = (
-            "Belum dihitung: isi expected_doc "
-            "dengan nama file target yang telah diverifikasi."
+            "Belum dihitung: tidak ada expected_doc "
+            "yang valid."
         )
 
     return summary
